@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartExpenseTracker - Track Smarter. Spend Better.</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            line-height: 1.6;
+            color: #1a202c;
+            overflow-x: hidden;
+        }
+
+        /* Navigation */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.05);
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea 0%, #10b981 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            cursor: pointer;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #4a5568;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: #667eea;
+        }
+
+        .cta-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .cta-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        /* Hero Section */
+        .hero {
+            padding: 120px 2rem 80px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 120"><path d="M0,0 C300,80 600,80 900,0 L1200,0 L1200,120 L0,120 Z" fill="rgba(255,255,255,0.05)"/></svg>') repeat-x bottom;
+            opacity: 0.3;
+        }
+
+        .hero-content {
+            max-width: 800px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            font-weight: 800;
+            margin-bottom: 1.5rem;
+            line-height: 1.2;
+            animation: fadeInUp 0.8s ease-out;
+        }
+
+        .hero p {
+            font-size: 1.3rem;
+            margin-bottom: 2rem;
+            opacity: 0.95;
+            animation: fadeInUp 0.8s ease-out 0.2s both;
+        }
+
+        .download-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            animation: fadeInUp 0.8s ease-out 0.4s both;
+        }
+
+        .download-btn {
+            background: white;
+            color: #667eea;
+            padding: 1rem 2rem;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .download-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Features Section */
+        .features {
+            padding: 80px 2rem;
+            background: #f7fafc;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, #667eea 0%, #10b981 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .section-subtitle {
+            text-align: center;
+            color: #718096;
+            font-size: 1.2rem;
+            margin-bottom: 4rem;
+        }
+
+        .features-grid {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+        }
+
+        .feature-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 20px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s, box-shadow 0.3s;
+            cursor: pointer;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.12);
+        }
+
+        .feature-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .feature-card h3 {
+            font-size: 1.4rem;
+            margin-bottom: 1rem;
+            color: #2d3748;
+        }
+
+        .feature-card p {
+            color: #718096;
+            line-height: 1.7;
+        }
+
+        /* Modal/Subpage Styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(5px);
+            z-index: 2000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            overflow-y: auto;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 30px;
+            max-width: 900px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+            animation: modalSlideIn 0.4s ease-out;
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 3rem 2rem;
+            border-radius: 30px 30px 0 0;
+            text-align: center;
+            position: relative;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 1.5rem;
+            right: 1.5rem;
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            font-size: 2rem;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.3s;
+        }
+
+        .modal-close:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .modal-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+
+        .modal-header h2 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .modal-header p {
+            font-size: 1.2rem;
+            opacity: 0.95;
+        }
+
+        .modal-body {
+            padding: 3rem 2rem;
+        }
+
+        .detail-section {
+            margin-bottom: 3rem;
+        }
+
+        .detail-section h3 {
+            font-size: 1.8rem;
+            color: #2d3748;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .detail-section p {
+            color: #718096;
+            line-height: 1.8;
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+        }
+
+        .feature-list {
+            display: grid;
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .feature-item {
+            background: #f7fafc;
+            padding: 1.5rem;
+            border-radius: 15px;
+            border-left: 4px solid #667eea;
+        }
+
+        .feature-item h4 {
+            color: #2d3748;
+            margin-bottom: 0.5rem;
+            font-size: 1.2rem;
+        }
+
+        .feature-item p {
+            color: #718096;
+            font-size: 1rem;
+        }
+
+        .screenshot-placeholder {
+            background: linear-gradient(135deg, #667eea20 0%, #764ba220 100%);
+            border-radius: 20px;
+            padding: 4rem 2rem;
+            text-align: center;
+            margin: 2rem 0;
+            border: 2px dashed #667eea;
+        }
+
+        .screenshot-placeholder span {
+            font-size: 4rem;
+        }
+
+        .cta-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: 20px;
+            text-align: center;
+            margin-top: 3rem;
+        }
+
+        .cta-box h3 {
+            margin-bottom: 1rem;
+        }
+
+        .cta-box .download-btn {
+            background: white;
+            color: #667eea;
+            margin-top: 1rem;
+        }
+
+        /* How It Works */
+        .how-it-works {
+            padding: 80px 2rem;
+            background: white;
+        }
+
+        .steps {
+            max-width: 1000px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 3rem;
+        }
+
+        .step {
+            text-align: center;
+            position: relative;
+        }
+
+        .step-number {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-weight: 700;
+            margin: 0 auto 1.5rem;
+            box-shadow: 0 10px 30px rgba(16, 185, 129, 0.3);
+        }
+
+        .step h3 {
+            font-size: 1.3rem;
+            margin-bottom: 1rem;
+            color: #2d3748;
+        }
+
+        .step p {
+            color: #718096;
+        }
+
+        /* Testimonials */
+        .testimonials {
+            padding: 80px 2rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .testimonials-grid {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .testimonial-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 2rem;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .testimonial-text {
+            font-size: 1.1rem;
+            margin-bottom: 1.5rem;
+            line-height: 1.7;
+        }
+
+        .testimonial-author {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .author-avatar {
+            width: 50px;
+            height: 50px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .author-info h4 {
+            font-weight: 600;
+        }
+
+        .author-info p {
+            opacity: 0.8;
+            font-size: 0.9rem;
+        }
+
+        /* CTA Section */
+        .cta-section {
+            padding: 80px 2rem;
+            background: #f7fafc;
+            text-align: center;
+        }
+
+        .cta-content {
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .cta-section h2 {
+            font-size: 2.5rem;
+            margin-bottom: 1.5rem;
+            color: #2d3748;
+        }
+
+        .email-form {
+            display: flex;
+            gap: 1rem;
+            max-width: 500px;
+            margin: 2rem auto;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .email-input {
+            flex: 1;
+            min-width: 250px;
+            padding: 1rem 1.5rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 50px;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .email-input:focus {
+            border-color: #667eea;
+        }
+
+        .submit-btn {
+            padding: 1rem 2rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        /* Footer */
+        footer {
+            background: #2d3748;
+            color: white;
+            padding: 3rem 2rem 2rem;
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 3rem;
+            margin-bottom: 2rem;
+        }
+
+        .footer-section h3 {
+            margin-bottom: 1rem;
+        }
+
+        .footer-section ul {
+            list-style: none;
+        }
+
+        .footer-section ul li {
+            margin-bottom: 0.5rem;
+        }
+
+        .footer-section a {
+            color: #cbd5e0;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .footer-section a:hover {
+            color: white;
+        }
+
+        .social-links {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .social-links a {
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.3s;
+        }
+
+        .social-links a:hover {
+            background: #667eea;
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 2rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: #cbd5e0;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(50px) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        /* Mobile Menu */
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #4a5568;
+        }
+
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+
+            .mobile-menu-btn {
+                display: block;
+            }
+
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+
+            .hero p {
+                font-size: 1.1rem;
+            }
+
+            .download-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .email-form {
+                flex-direction: column;
+            }
+
+            .email-input {
+                width: 100%;
+            }
+
+            .modal-content {
+                margin: 1rem;
+            }
+
+            .modal-header {
+                padding: 2rem 1rem;
+            }
+
+            .modal-body {
+                padding: 2rem 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav>
+        <div class="nav-container">
+            <div class="logo" onclick="scrollToTop()">💰 SmartExpenseTracker</div>
+            <ul class="nav-links">
+                <li><a href="#features">Features</a></li>
+                <li><a href="#how-it-works">How It Works</a></li>
+                <li><a href="#testimonials">Reviews</a></li>
+                <li><a href="#download">Download</a></li>
+            </ul>
+            <a href="#download" class="cta-btn">Get Started</a>
+            <button class="mobile-menu-btn">☰</button>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-content">
+            <h1>Track Smarter. Spend Better.</h1>
+            <p>Your intelligent personal finance assistant that automatically tracks expenses, analyzes spending, and helps you achieve your financial goals.</p>
+            <div class="download-buttons">
+                <a href="#" class="download-btn">📱 Download for iOS</a>
+                <a href="#" class="download-btn">🤖 Download for Android</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="features">
+        <h2 class="section-title">Powerful Features</h2>
+        <p class="section-subtitle">Everything you need to master your finances</p>
+        <div class="features-grid">
+            <div class="feature-card" onclick="openModal('automatic')">
+                <div class="feature-icon">🤖</div>
+                <h3>Automatic Tracking</h3>
+                <a href="Tracking.html">Automatic Tracking</a>
+                <p>No manual entry needed. SmartExpenseTracker automatically captures expenses from SMS, receipts, and transactions in real-time.</p>
+            </div>
+            <div class="feature-card" onclick="openModal('analytics')">
+                <div class="feature-icon">📊</div>
+                <h3>Smart Analytics</h3>
+                <a href="smart.html">Smart Analytics</a>
+                <p>Beautiful charts and insights show exactly where your money goes. Identify spending patterns and make informed decisions.</p>
+            </div>
+            <div class="feature-card" onclick="openModal('budget')">
+                <div class="feature-icon">💡</div>
+                <h3>Budget Planning</h3>
+                <a href="budget.html">Budget Planning</a>
+
+
+                <p>Set custom budgets for different categories. Get instant alerts when you're approaching your limits.</p>
+            </div>
+            <div class="feature-card" onclick="openModal('savings')">
+                <div class="feature-icon">🎯</div>
+                <h3>Savings Goals</h3>
+                <a href="savings.html">Savings Goals</a>
+                <p>Create and track savings goals. Watch your progress and stay motivated to reach your financial targets.</p>
+            </div>
+            <div class="feature-card" onclick="openModal('security')">
+                <div class="feature-icon">🔒</div>
+                <h3>Bank-Level Security</h3>
+                <p>Your data is encrypted with military-grade security. We never store your banking passwords or credentials.</p>
+            </div>
+            <div class="feature-card" onclick="openModal('sync')">
+                <div class="feature-icon">📱</div>
+                <h3>Cross-Platform Sync</h3>
+                <p>Access your data anywhere, anytime. Seamlessly sync across all your devices in real-time.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Modal Overlays for Each Feature -->
+    <div id="modal-automatic" class="modal-overlay" onclick="closeModalOnOverlay(event, 'automatic')">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <button class="modal-close" onclick="closeModal('automatic')">×</button>
+                <div class="modal-icon">🤖</div>
+                <h2>Automatic Tracking</h2>
+                <p>Experience the future of expense management</p>
+            </div>
+            <div class="modal-body">
+                <div class="detail-section">
+                    <h3>🎯 Zero Effort Required</h3>
+                    <p>Say goodbye to manual data entry forever. SmartExpenseTracker works intelligently in the background, capturing every transaction automatically. Whether it's a coffee purchase or a major bill payment, we've got you covered.</p>
+                </div>
+
+                <div class="screenshot-placeholder">
+                    <span>📱</span>
+                    <p>App Screenshot: Automatic SMS Detection</p>
+                </div>
+
+                <div class="detail-section">
+                    <h3>✨ How It Works</h3>
+                    <div class="feature-list">
+                        <div class="feature-item">
+                            <h4>📲 SMS Recognition</h4>
+                            <p>Instantly reads transaction alerts from banks and payment apps. Extracts amount, merchant, and category automatically with 99% accuracy.</p>
+                        </div>
+                        <div class="feature-item">
+                            <h4>📸 Receipt Scanning</h4>
+                            <p>Snap a photo of any receipt and our AI extracts all details in seconds. Works with printed receipts, handwritten bills, and digital invoices.</p>
+                        </div>
+                        <div class="feature-item">
+                            <h4>🏦 Bank Integration</h4>
+                            <p>Connect your bank accounts securely for real-time transaction syncing. All major banks supported with read-only secure access.</p>
+                        </div>
+                        <div class="feature-item">
+                            <h4>🔄 Real-Time Updates</h4>
+                            <p>See your expenses appear instantly as they happen. Never miss a transaction with push notifications and real-time dashboard updates.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="detail-section">
+                    <h3>🚀 Key Benefits</h3>
+                    <p><strong>Save 2+ hours per week</strong> - No more tedious manual entry or spreadsheet updates.</p>
+                    <p><strong>100% Accurate</strong> - Eliminate human errors in tracking your expenses.</p>
+                    <p><strong>Complete Picture</strong> - Never miss a transaction, no matter how small.</p>
+                    <p><strong>Smart Categorization</strong> - AI learns your spending patterns and auto-categorizes intelligently.</p>
+                </div>
+
+                <div class="cta-box">
+                    <h3>Start Tracking Automatically Today</h3>
+                    <p>Join thousands who've ditched manual expense tracking</p>
+                    <a href="#" class="download-btn">Download Now</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-analytics" class="modal-overlay" onclick="closeModalOnOverlay(event, 'analytics')">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <button class="modal-close" onclick="closeModal('analytics')">×</button>
+                <div class="modal-icon">📊</div>
+                <h2>Smart Analytics</h2>
+                <p>Transform data into actionable insights</p>
+            </div>
+            <div class="modal-body">
+                <div class="detail-section">
+                    <h3>📈 Visual Intelligence</h3>
+                    <p>Turn your spending data into beautiful, easy-to-understand visualizations. See exactly where every rupee goes with interactive charts, graphs, and spending breakdowns that make financial management actually enjoyable.</p>
+                </div>
+
+                <div class="screenshot-placeholder">
+                    <span>📊</span>
+                    <p>Dashboard Preview: Analytics & Insights</p>
+                </div>
+
+                <div class="detail-section">
+                    <h3>💎 Analytics Features</h3>
+                    <div class="feature-list">
+                        <div class="feature-item">
+                            <h4>🎨 Interactive Dashboards</h4>
+                            <p>Beautiful, customizable dashboards with pie charts, bar graphs, and trend lines. Filter by date, category, or merchant to drill down into your spending.</p>
+                        </div>
+                        <div class="feature-item">
+                            <h4>🔍 Spending Patterns</h4>
+                            <p>Discover hidden patterns in your finances. See when you spend the most, which categories dominate your budget, and identify unusual transactions instantly.</p>
+                        </div>
+                        <div class="feature-item">
+                            <h4>📅 Monthly Comparisons</h4>
+                            <p>Compare spending across months and years. Track your improvement, identify seasonal trends, and understand your financial journey over time.</p>
+                        </div>
+                        <div class="feature-item">
+                            <h4>🎯 Smart Insights</h4>
+                            <p>AI-powered recommendations based on your spending. Get personalized tips to save money and optimize your budget automatically.</p>
+                        </div>
+                        <div class="feature-item">
+                            <h4>💰 Category Breakdown</h4>
+                            <p>See detailed breakdowns by categories like food, transport, shopping, and bills. Know exactly what's eating your budget.</p>
+                        </div>
+                        <div class="feature-item">
+                            <h4>📊 Export Reports</h4>
+                            <p>Generate detailed PDF or Excel reports for tax filing, reimbursements, or personal analysis. Professional reports in one click.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="detail-section">
+                    <h3>🎁 What You'll Gain</h3>
+                    <p><strong>Crystal Clear Visibility</strong> - Understand your finances like never before with intuitive visuals.</p>
+                    <p><strong>Better Decisions</strong> - Make informed choices backed by real data, not guesswork.</p>
+                    <p><strong>Identify Leaks</strong> - Spot unnecessary subscriptions and wasteful spending instantly.</p>
+                    <p><strong>Track Progress</strong> - Watch your financial health improve month over month.</p>
+                </div>
+
+                <div class="cta-box">
+                    <h3>Unlock Your Financial Insights</h3>
+                    <p>See your money from a whole new perspective</p>
+                    <a href="#" class="download-btn">Get Started</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-budget" class="modal-overlay" onclick="closeModalOnOverlay(event, 'budget')">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <button class="modal-close" onclick="closeModal('budget')">×</button>
+                <div class="modal-icon">💡</div>
+                <h2>Budget Planning</h2>
+                <p>Take control with smart budgets</p>
+            </div>
+            <div class="modal-body">
+                <div class="detail-section">
+                    <h3>🎯 Stay On Track</h3>
+                    <p>Create custom budgets for every category that matters to you. Whether it's groceries, entertainment, or dining out, set limits and get real-time alerts when you're approaching them. No more month-end surprises!</p>
+                </div>
+
+                <div class

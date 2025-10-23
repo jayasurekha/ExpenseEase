@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Budget Planning - SmartExpenseTracker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            line-height: 1.6;
+            color: #1a202c;
+            background: #f7fafc;
+        }
+
+        /* Navigation */
+        nav {
+            background: white;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea 0%, #10b981 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            cursor: pointer;
+        }
+
+        .back-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: transform 0.3s;
+        }
+
+        .back-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 80px 2rem 60px;
+            text-align: center;
+        }
+
+        .hero h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .hero-icon {
+            font-size: 5rem;
+            margin-bottom: 1rem;
+        }
+
+        .hero p {
+            font-size: 1.3rem;
+            opacity: 0.95;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        /* Main Content */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 3rem 2rem;
+        }
+
+        .section {
+            background: white;
+            border-radius: 20px;
+            padding: 2.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .section h2 {
+            font-size: 2rem;
+            margin-bottom: 1.5rem;
+            color: #2d3748;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Budget Overview */
+        .budget-overview {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .overview-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: 15px;
+            text-align: center;
+        }
+
+        .overview-card.success {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        }
+
+        .overview-card.warning {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        }
+
+        .overview-card.danger {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        }
+
+        .overview-label {
+            font-size: 0.95rem;
+            opacity: 0.9;
+            margin-bottom: 0.5rem;
+        }
+
+        .overview-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+        }
+
+        .overview-subtext {
+            font-size: 0.9rem;
+            opacity: 0.9;
+            margin-top: 0.5rem;
+        }
+
+        /* Budget Categories */
+        .budget-grid {
+            display: grid;
+            gap: 2rem;
+        }
+
+        .budget-card {
+            background: #f7fafc;
+            padding: 2rem;
+            border-radius: 15px;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .budget-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .budget-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .budget-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .budget-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+        }
+
+        .budget-details h3 {
+            color: #2d3748;
+            font-size: 1.3rem;
+            margin-bottom: 0.3rem;
+        }
+
+        .budget-limit {
+            color: #718096;
+            font-size: 0.9rem;
+        }
+
+        .budget-amount {
+            text-align: right;
+        }
+
+        .budget-spent {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #2d3748;
+        }
+
+        .budget-remaining {
+            font-size: 0.9rem;
+            color: #718096;
+        }
+
+        .budget-remaining.warning {
+            color: #f59e0b;
+            font-weight: 600;
+        }
+
+        .budget-remaining.danger {
+            color: #ef4444;
+            font-weight: 600;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            margin-top: 1rem;
+        }
+
+        .progress-bar-bg {
+            background: #e2e8f0;
+            height: 12px;
+            border-radius: 6px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-bar {
+            height: 100%;
+            border-radius: 6px;
+            transition: width 0.5s ease-out;
+            position: relative;
+        }
+
+        .progress-bar.safe {
+            background: linear-gradient(90deg, #10b981 0%, #059669 100%);
+        }
+
+        .progress-bar.warning {
+            background: linear-gradient(90deg, #f59e0b 0%, #d97706 100%);
+        }
+
+        .progress-bar.danger {
+            background: linear-gradient(90deg, #ef4444 0%, #dc2626 100%);
+        }
+
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 0.5rem;
+            font-size: 0.85rem;
+            color: #718096;
+        }
+
+        .progress-percent {
+            font-weight: 600;
+        }
+
+        /* Alert Section */
+        .alerts-section {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .alert {
+            padding: 1.5rem;
+            border-radius: 12px;
+            border-left: 4px solid;
+            display: flex;
+            align-items: start;
+            gap: 1rem;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        .alert.warning {
+            background: #fef3c7;
+            border-left-color: #f59e0b;
+        }
+
+        .alert.danger {
+            background: #fee2e2;
+            border-left-color: #ef4444;
+        }
+
+        .alert.info {
+            background: #dbeafe;
+            border-left-color: #3b82f6;
+        }
+
+        .alert-icon {
+            font-size: 1.5rem;
+        }
+
+        .alert-content {
+            flex: 1;
+        }
+
+        .alert-title {
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 0.3rem;
+        }
+
+        .alert-message {
+            color: #4a5568;
+            font-size: 0.95rem;
+        }
+
+        .alert-time {
+            color: #718096;
+            font-size: 0.85rem;
+            margin-top: 0.3rem;
+        }
+
+        /* Budget Tips */
+        .tips-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .tip-card {
+            background: #f7fafc;
+            padding: 1.5rem;
+            border-radius: 15px;
+            border-left: 4px solid #667eea;
+        }
+
+        .tip-icon {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .tip-title {
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 0.5rem;
+        }
+
+        .tip-description {
+            color: #718096;
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        /* Create Budget Button */
+        .create-budget-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .create-budget-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        /* Budget Form Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            max-width: 500px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 2rem;
+            cursor: pointer;
+            color: #718096;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #2d3748;
+        }
+
+        .form-input, .form-select {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        .form-input:focus, .form-select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-submit {
+            width: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1rem;
+            border: none;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        .form-submit:hover {
+            transform: translateY(-2px);
+        }
+
+        /* CTA Section */
+        .cta-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 3rem;
+            border-radius: 20px;
+            text-align: center;
+            margin-top: 3rem;
+        }
+
+        .cta-section h2 {
+            color: white;
+            margin-bottom: 1rem;
+        }
+
+        .cta-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .cta-btn {
+            background: white;
+            color: #667eea;
+            padding: 1rem 2rem;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: transform 0.3s;
+        }
+
+        .cta-btn:hover {
+            transform: translateY(-3px);
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2rem;
+            }
+
+            .budget-overview {
+                grid-template-columns: 1fr;
+            }
+
+            .tips-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav>
+        <div class="nav-container">
+            <div class="logo">💰 SmartExpenseTracker</div>
+            <a href="index.html" class="back-btn">← Back to Home</a>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-icon">💡</div>
+        <h1>Budget Planning</h1>
+        <p>Set custom budgets for different categories. Get instant alerts when you're approaching your limits.</p>
+    </section>
+
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Budget Overview -->
+        <div class="budget-overview">
+            <div class="overview-card">
+                <div class="overview-label">Total Monthly Budget</div>
+                <div class="overview-value">₹50,000</div>
+                <div class="overview-subtext">Across all categories</div>
+            </div>
+            <div class="overview-card warning">
+                <div class="overview-label">Total Spent</div>
+                <div class="overview-value">₹42,847</div>
+                <div class="overview-subtext">85.7% of budget used</div>
+            </div>
+            <div class="overview-card success">
+                <div class="overview-label">Remaining Budget</div>
+                <div class="overview-value">₹7,153</div>
+                <div class="overview-subtext">14.3% remaining</div>
+            </div>
+            <div class="overview-card danger">
+                <div class="overview-label">Categories Over Budget</div>
+                <div class="overview-value">2</div>
+                <div class="overview-subtext">Needs attention</div>
+            </div>
+        </div>
+
+        <!-- Alert Notifications -->
+        <div class="section">
+            <h2>🔔 Budget Alerts</h2>
+            <p style="color: #718096; margin-bottom: 1.5rem;">Real-time notifications when you're approaching your limits</p>
+            <div class="alerts-section">
+                <div class="alert danger">
+                    <div class="alert-icon">⚠️</div>
+                    <div class="alert-content">
+                        <div class="alert-title">Food & Dining Over Budget</div>
+                        <div class="alert-message">You've exceeded your monthly budget by ₹450. Consider reducing dining out expenses.</div>
+                        <div class="alert-time">2 hours ago</div>
+                    </div>
+                </div>
+                <div class="alert warning">
+                    <div class="alert-icon">⚡</div>
+                    <div class="alert-content">
+                        <div class="alert-title">Shopping Budget Alert</div>
+                        <div class="alert-message">You've used 92% of your shopping budget (₹9,200/₹10,000). Only ₹800 remaining this month.</div>
+                        <div class="alert-time">5 hours ago</div>
+                    </div>
+                </div>
+                <div class="alert info">
+                    <div class="alert-icon">✅</div>
+                    <div class="alert-content">
+                        <div class="alert-title">Great Job on Transportation!</div>
+                        <div class="alert-message">You're 25% under budget in Transportation. You've saved ₹1,500 this month!</div>
+                        <div class="alert-time">Yesterday</div>
+                    </div>
+                </div>
+                <div class="alert warning">
+                    <div class="alert-icon">📊</div>
+                    <div class="alert-content">
+                        <div class="alert-title">Entertainment Approaching Limit</div>
+                        <div class="alert-message">You've reached 85% of your entertainment budget. ₹750 remaining for the rest of the month.</div>
+                        <div class="alert-time">2 days ago</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Budget Categories -->
+        <div class="section">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                <h2>📊 Budget Breakdown by Category</h2>
+                <button class="create-budget-btn" onclick="openModal()">
+                    ➕ Create New Budget
+                </button>
+            </div>
+            <div class="budget-grid">
+                <!-- Food & Dining -->
+                <div class="budget-card">
+                    <div class="budget-header">
+                        <div class="budget-info">
+                            <div class="budget-icon" style="background: #667eea20; color: #667eea;">🍔</div>
+                            <div class="budget-details">
+                                <h3>Food & Dining</h3>
+                                <div class="budget-limit">Budget: ₹12,000/month</div>
+                            </div>
+                        </div>
+                        <div class="budget-amount">
+                            <div class="budget-spent">₹12,450</div>
+                            <div class="budget-remaining danger">₹450 over budget</div>
+                        </div>
+                    </div>
+                    <div class="progress-container">
+                        <div class="progress-bar-bg">
+                            <div class="progress-bar danger" style="width: 103.75%"></div>
+                        </div>
+                        <div class="progress-info">
+                            <span>103.75% spent</span>
+                            <span class="progress-percent">23 transactions</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Shopping -->
+                <div class="budget-card">
+                    <div class="budget-header">
+                        <div class="budget-info">
+                            <div class="budget-icon" style="background: #10b98120; color: #10b981;">🛒</div>
+                            <div class="budget-details">
+                                <h3>Shopping</h3>
+                                <div class="budget-limit">Budget: ₹10,000/month</div>
+                            </div>
+                        </div>
+                        <div class="budget-amount">
+                            <div class="budget-spent">₹9,200</div>
+                            <div class="budget-remaining warning">₹800 remaining</div>
+                        </div>
+                    </div>
+                    <div class="progress-container">
+                        <div class="progress-bar-bg">
+                            <div class="progress-bar warning" style="width: 92%"></div>
+                        </div>
+                        <div class="progress-info">
+                            <span>92% spent</span>
+                            <span class="progress-percent">12 transactions</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Transportation -->
+                <div class="budget-card">
+                    <div class="budget-header">
+                        <div class="budget-info">
+                            <div class="budget-icon" style="background: #f59e0b20; color: #f59e0b;">🚗</div>
+                            <div class="budget-details">
+                                <h3>Transportation</h3>
+                                <div class="budget-limit">Budget: ₹8,000/month</div>
+                            </div>
+                        </div>
+                        <div class="budget-amount">
+                            <div class="budget-spent">₹6,350</div>
+                            <div class="budget-remaining">₹1,650 remaining</div>
+                        </div>
+                    </div>
+                    <div class="progress-container">
+                        <div class="progress-bar-bg">
+                            <div class="progress-bar safe" style="width: 79.4%"></div>
+                        </div>
+                        <div class="progress-info">
+                            <span>79.4% spent</span>
+                            <span class="progress-percent">28 transactions</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bills & Utilities -->
+                <div class="budget-card">
+                    <div class="budget-header">
+                        <div class="budget-info">
+                            <div class="budget-icon" style="background: #ef444420; color: #ef4444;">💡</div>
+                            <div class="budget-details">
+                                <h3>Bills & Utilities</h3>
+                                <div class="budget-limit">Budget: ₹6,000/month</div>
+                            </div>
+                        </div>
+                        <div class="budget-amount">
+                            <div class="budget-spent">₹5,800</div>
+                            <div class="budget-remaining">₹200 remaining</div>
+                        </div>
+                    </div>
+                    <div class="progress-container">
+                        <div class="progress-bar-bg">
+                            <div class="progress-bar warning" style="width: 96.7%"></div>
+                        </div>
+                        <div class="progress-info">
+                            <span>96.7% spent</span>
+                            <span class="progress-percent">5 transactions</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Entertainment -->
+                <div class="budget-card">
+                    <div class="budget-header">
+                        <div class="budget-info">
+                            <div class="budget-icon" style="background: #8b5cf620; color: #8b5cf6;">🎬</div>
+                            <div class="budget-details">
+                                <h3>Entertainment</h3>
+                                <div class="budget-limit">Budget: ₹5,000/month</div>
+                            </div>
+                        </div>
+                        <div class="budget-amount">
+                            <div class="budget-spent">₹4,250</div>
+                            <div class="budget-remaining warning">₹750 remaining</div>
+                        </div>
+                    </div>
+                    <div class="progress-container">
+                        <div class="progress-bar-bg">
+                            <div class="progress-bar warning" style="width: 85%"></div>
+                        </div>
+                        <div class="progress-info">
+                            <span>85% spent</span>
+                            <span class="progress-percent">8 transactions</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Healthcare -->
+                <div class="budget-card">
+                    <div class="budget-header">
+                        <div class="budget-info">
+                            <div class="budget-icon" style="background: #06b6d420; color: #06b6d4;">💊</div>
+                            <div class="budget-details">
+                                <h3>Healthcare</h3>
+                                <div class="budget-limit">Budget: ₹5,000/month</div>
+                            </div>
+                        </div>
+                        <div class="budget-amount">
+                            <div class="budget-spent">₹2,850</div>
+                            <div class="budget-remaining">₹2,150 remaining</div>
+                        </div>
+                    </div>
+                    <div class="progress-container">
+                        <div class="progress-bar-bg">
+                            <div class="progress-bar safe" style="width: 57%"></div>
+                        </div>
+                        <div class="progress-info">
+                            <span>57% spent</span>
+                            <span class="progress-percent">4 transactions</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Others -->
+                <div class="budget-card">
+                    <div class="budget-header">
+                        <div class="budget-info">
+                            <div class="budget-icon" style="background: #6b728020; color: #6b7280;">📦</div>
+                            <div class="budget-details">
+                                <h3>Others</h3>
+                                <div class="budget-limit">Budget: ₹4,000/month</div>
+                            </div>
+                        </div>
+                        <div class="budget-amount">
+                            <div class="budget-spent">₹1,947</div>
+                            <div class="budget-remaining">₹2,053 remaining</div>
+                        </div>
+                    </div>
+                    <div class="progress-container">
+                        <div class="progress-bar-bg">
+                            <div class="progress-bar safe" style="width: 48.7%"></div>
+                        </div>
+                        <div class="progress-info">
+                            <span>48.7% spent</span>
+                            <span class="progress-percent">7 transactions</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Budget Tips -->
+        <div class="section">
+            <h2>💡 Smart Budget Tips</h2>
+            <p style="color: #718096; margin-bottom: 1.5rem;">Personalized recommendations to help you stay on track</p>
+            <div class="tips-grid">
+                <div class="tip-card">
+                    <div class="tip-icon">🎯</div>
+                    <div class="tip-title">Set Realistic Goals</div>
+                    <div class="tip-description">Base your budgets on past spending patterns. Start with 10-15% reduction targets rather than drastic cuts that are hard to maintain.</div>
+                </div>
+                <div class="tip-card" style="border-left-color: #10b981;">
+                    <div class="tip-icon">📊</div>
+                    <div class="tip-title">Review Weekly</div>
+                    <div class="tip-description">Check your budget progress every week instead of waiting until month-end. Early adjustments help you stay on track.</div>
+                </div>
+                <div class="tip-card" style="border-left-color: #f59e0b;">
+                    <div class="tip-icon">🔔</div>
+                    <div class="tip-title">Enable Alert Notifications</div>
+                    <div class="tip-description">Turn on push notifications for budget alerts at 75%, 90%, and 100% thresholds to catch overspending early.</div>
+                </div>
+                <div class="tip-card" style="border-left-color: #ef4444;">
+                    <div class="tip-icon">💰</div>
+                    <div class="tip-title">Build Emergency Buffer</div>
+                    <div class="tip-description">Add 10% buffer to your total budget for unexpected expenses. This prevents budget busting when surprises occur.</div>
+                </div>
+                <div class="tip-card" style="border-left-color: #8b5cf6;">
+                    <div class="tip-icon">🎁</div>
+                    <div class="tip-title">Reward Yourself</div>
+                    <div class="tip-description">When you stay under budget, allocate 50% of savings to rewards and 50% to long-term savings goals.</div>
+                </div>
+                <div class="tip-card" style="border-left-color: #06b6d4;">
+                    <div class="tip-icon">📅</div>
+                    <div class="tip-title">Use Rolling Budgets</div>
+                    <div class="tip-description">Unused budget from one category can roll over to the next month, giving you flexibility without losing control.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CTA Section -->
+        <div class="cta-section">
+            <h2>Ready to Take Control of Your Spending?</h2>
+            <p>Start creating smart budgets and get real-time alerts to stay on track</p>
+            <div class="cta-buttons">
+                <a href="#" class="cta-btn">📱 Download for iOS</a>
+                <a href="#" class="cta-btn">🤖 Download for Android</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create Budget Modal -->
+    <div class="modal" id="budgetModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Create New Budget</h2>
+                <button class="modal

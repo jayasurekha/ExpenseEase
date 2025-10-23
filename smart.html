@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Analytics - SmartExpenseTracker</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            line-height: 1.6;
+            color: #1a202c;
+            background: #f7fafc;
+        }
+
+        /* Navigation */
+        nav {
+            background: white;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea 0%, #10b981 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            cursor: pointer;
+        }
+
+        .back-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: transform 0.3s;
+        }
+
+        .back-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 80px 2rem 60px;
+            text-align: center;
+        }
+
+        .hero h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .hero-icon {
+            font-size: 5rem;
+            margin-bottom: 1rem;
+        }
+
+        .hero p {
+            font-size: 1.3rem;
+            opacity: 0.95;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        /* Main Content */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 3rem 2rem;
+        }
+
+        .section {
+            background: white;
+            border-radius: 20px;
+            padding: 2.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .section h2 {
+            font-size: 2rem;
+            margin-bottom: 1.5rem;
+            color: #2d3748;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Dashboard Grid */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        /* Stat Cards */
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: 15px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+        }
+
+        .stat-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .stat-label {
+            font-size: 0.95rem;
+            opacity: 0.9;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-change {
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        .stat-change.positive {
+            color: #9ae6b4;
+        }
+
+        .stat-change.negative {
+            color: #fc8181;
+        }
+
+        /* Chart Container */
+        .chart-container {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .chart-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #2d3748;
+        }
+
+        .chart-filter {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .filter-btn {
+            padding: 0.5rem 1rem;
+            border: 2px solid #e2e8f0;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.9rem;
+        }
+
+        .filter-btn:hover, .filter-btn.active {
+            border-color: #667eea;
+            background: #667eea;
+            color: white;
+        }
+
+        .canvas-wrapper {
+            position: relative;
+            height: 300px;
+        }
+
+        /* Category Breakdown */
+        .category-list {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .category-item {
+            display: flex;
+            align-items: center;
+            padding: 1rem;
+            background: #f7fafc;
+            border-radius: 10px;
+            transition: transform 0.3s;
+        }
+
+        .category-item:hover {
+            transform: translateX(5px);
+        }
+
+        .category-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-right: 1rem;
+            flex-shrink: 0;
+        }
+
+        .category-info {
+            flex: 1;
+        }
+
+        .category-name {
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 0.3rem;
+        }
+
+        .category-bar-container {
+            background: #e2e8f0;
+            height: 6px;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .category-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            border-radius: 3px;
+            transition: width 0.5s ease-out;
+        }
+
+        .category-amount {
+            font-weight: 700;
+            color: #2d3748;
+            font-size: 1.1rem;
+            margin-left: 1rem;
+        }
+
+        .category-percent {
+            color: #718096;
+            font-size: 0.85rem;
+            margin-left: 0.5rem;
+        }
+
+        /* Insights Section */
+        .insights-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .insight-card {
+            background: #f7fafc;
+            padding: 1.5rem;
+            border-radius: 15px;
+            border-left: 4px solid #667eea;
+        }
+
+        .insight-icon {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .insight-title {
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 0.5rem;
+        }
+
+        .insight-description {
+            color: #718096;
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        .insight-value {
+            color: #667eea;
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        /* Top Merchants */
+        .merchant-list {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .merchant-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1.5rem;
+            background: #f7fafc;
+            border-radius: 10px;
+        }
+
+        .merchant-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .merchant-logo {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .merchant-details h4 {
+            color: #2d3748;
+            margin-bottom: 0.2rem;
+        }
+
+        .merchant-details p {
+            color: #718096;
+            font-size: 0.85rem;
+        }
+
+        .merchant-amount {
+            text-align: right;
+        }
+
+        .merchant-total {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #2d3748;
+        }
+
+        .merchant-transactions {
+            color: #718096;
+            font-size: 0.85rem;
+        }
+
+        /* Comparison Section */
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+
+        .comparison-card {
+            padding: 1.5rem;
+            background: #f7fafc;
+            border-radius: 15px;
+        }
+
+        .comparison-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .month-label {
+            font-weight: 600;
+            color: #2d3748;
+        }
+
+        .month-total {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        /* CTA Section */
+        .cta-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 3rem;
+            border-radius: 20px;
+            text-align: center;
+            margin-top: 3rem;
+        }
+
+        .cta-section h2 {
+            color: white;
+            margin-bottom: 1rem;
+        }
+
+        .cta-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .cta-btn {
+            background: white;
+            color: #667eea;
+            padding: 1rem 2rem;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: transform 0.3s;
+        }
+
+        .cta-btn:hover {
+            transform: translateY(-3px);
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-in {
+            animation: fadeIn 0.6s ease-out forwards;
+        }
+
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2rem;
+            }
+
+            .comparison-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .chart-filter {
+                flex-wrap: wrap;
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav>
+        <div class="nav-container">
+            <div class="logo">💰 SmartExpenseTracker</div>
+            <a href="index.html" class="back-btn">← Back to Home</a>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-icon">📊</div>
+        <h1>Smart Analytics</h1>
+        <p>Beautiful charts and insights show exactly where your money goes. Identify spending patterns and make informed decisions.</p>
+    </section>
+
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Dashboard Overview -->
+        <div class="dashboard-grid">
+            <div class="stat-card">
+                <div class="stat-content">
+                    <div class="stat-label">Total Spent This Month</div>
+                    <div class="stat-value">₹42,847</div>
+                    <div class="stat-change negative">↑ 12% from last month</div>
+                </div>
+            </div>
+            <div class="stat-card" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%);">
+                <div class="stat-content">
+                    <div class="stat-label">Average Daily Spend</div>
+                    <div class="stat-value">₹1,863</div>
+                    <div class="stat-change positive">↓ 8% from last month</div>
+                </div>
+            </div>
+            <div class="stat-card" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);">
+                <div class="stat-content">
+                    <div class="stat-label">Top Category</div>
+                    <div class="stat-value">Food & Dining</div>
+                    <div class="stat-change">₹12,450 • 29% of total</div>
+                </div>
+            </div>
+            <div class="stat-card" style="background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);">
+                <div class="stat-content">
+                    <div class="stat-label">Budget Status</div>
+                    <div class="stat-value">85%</div>
+                    <div class="stat-change">₹6,350 remaining</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Spending Trend Chart -->
+        <div class="chart-container">
+            <div class="chart-header">
+                <h3 class="chart-title">📈 Spending Trend</h3>
+                <div class="chart-filter">
+                    <button class="filter-btn active" onclick="updateTrendChart('week')">Week</button>
+                    <button class="filter-btn" onclick="updateTrendChart('month')">Month</button>
+                    <button class="filter-btn" onclick="updateTrendChart('year')">Year</button>
+                </div>
+            </div>
+            <div class="canvas-wrapper">
+                <canvas id="trendChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Category Breakdown -->
+        <div class="section">
+            <h2>🎯 Category Breakdown</h2>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+                <div>
+                    <div class="canvas-wrapper" style="height: 350px;">
+                        <canvas id="categoryChart"></canvas>
+                    </div>
+                </div>
+                <div class="category-list" id="categoryList">
+                    <!-- Categories will be populated by JavaScript -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Top Merchants -->
+        <div class="section">
+            <h2>🏪 Top Merchants</h2>
+            <p style="color: #718096; margin-bottom: 1.5rem;">Your most frequent spending destinations this month</p>
+            <div class="merchant-list">
+                <div class="merchant-item">
+                    <div class="merchant-info">
+                        <div class="merchant-logo">☕</div>
+                        <div class="merchant-details">
+                            <h4>Starbucks Coffee</h4>
+                            <p>Food & Dining • 23 transactions</p>
+                        </div>
+                    </div>
+                    <div class="merchant-amount">
+                        <div class="merchant-total">₹4,850</div>
+                        <div class="merchant-transactions">Avg: ₹211/visit</div>
+                    </div>
+                </div>
+                <div class="merchant-item">
+                    <div class="merchant-info">
+                        <div class="merchant-logo">🛒</div>
+                        <div class="merchant-details">
+                            <h4>Amazon.in</h4>
+                            <p>Shopping • 12 transactions</p>
+                        </div>
+                    </div>
+                    <div class="merchant-amount">
+                        <div class="merchant-total">₹8,945</div>
+                        <div class="merchant-transactions">Avg: ₹745/order</div>
+                    </div>
+                </div>
+                <div class="merchant-item">
+                    <div class="merchant-info">
+                        <div class="merchant-logo">🍔</div>
+                        <div class="merchant-details">
+                            <h4>Swiggy</h4>
+                            <p>Food Delivery • 18 transactions</p>
+                        </div>
+                    </div>
+                    <div class="merchant-amount">
+                        <div class="merchant-total">₹5,640</div>
+                        <div class="merchant-transactions">Avg: ₹313/order</div>
+                    </div>
+                </div>
+                <div class="merchant-item">
+                    <div class="merchant-info">
+                        <div class="merchant-logo">⛽</div>
+                        <div class="merchant-details">
+                            <h4>Shell Petrol Pump</h4>
+                            <p>Fuel • 8 transactions</p>
+                        </div>
+                    </div>
+                    <div class="merchant-amount">
+                        <div class="merchant-total">₹6,400</div>
+                        <div class="merchant-transactions">Avg: ₹800/fill</div>
+                    </div>
+                </div>
+                <div class="merchant-item">
+                    <div class="merchant-info">
+                        <div class="merchant-logo">🚗</div>
+                        <div class="merchant-details">
+                            <h4>Uber</h4>
+                            <p>Transportation • 15 transactions</p>
+                        </div>
+                    </div>
+                    <div class="merchant-amount">
+                        <div class="merchant-total">₹3,750</div>
+                        <div class="merchant-transactions">Avg: ₹250/ride</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Smart Insights -->
+        <div class="section">
+            <h2>💡 Smart Insights</h2>
+            <p style="color: #718096; margin-bottom: 1.5rem;">AI-powered recommendations based on your spending patterns</p>
+            <div class="insights-grid">
+                <div class="insight-card">
+                    <div class="insight-icon">🎯</div>
+                    <div class="insight-title">Potential Savings</div>
+                    <div class="insight-description">You could save <span class="insight-value">₹2,340/month</span> by reducing coffee shop visits by 30%. That's ₹28,080 annually!</div>
+                </div>
+                <div class="insight-card" style="border-left-color: #10b981;">
+                    <div class="insight-icon">📅</div>
+                    <div class="insight-title">Peak Spending Day</div>
+                    <div class="insight-description">You spend the most on <span class="insight-value">Fridays</span> - averaging ₹3,240. Weekend planning could help manage this.</div>
+                </div>
+                <div class="insight-card" style="border-left-color: #f59e0b;">
+                    <div class="insight-icon">🔔</div>
+                    <div class="insight-title">Subscription Alert</div>
+                    <div class="insight-description">You have <span class="insight-value">5 active subscriptions</span> totaling ₹2,499/month. Cancel unused ones to save money.</div>
+                </div>
+                <div class="insight-card" style="border-left-color: #ef4444;">
+                    <div class="insight-icon">⚠️</div>
+                    <div class="insight-title">Budget Warning</div>
+                    <div class="insight-description">Your dining expenses are <span class="insight-value">35% over budget</span>. Consider meal planning to stay on track.</div>
+                </div>
+                <div class="insight-card" style="border-left-color: #8b5cf6;">
+                    <div class="insight-icon">📊</div>
+                    <div class="insight-title">Spending Trend</div>
+                    <div class="insight-description">Your monthly expenses increased by <span class="insight-value">12% this month</span> compared to your 3-month average.</div>
+                </div>
+                <div class="insight-card" style="border-left-color: #06b6d4;">
+                    <div class="insight-icon">💰</div>
+                    <div class="insight-title">Best Decision</div>
+                    <div class="insight-description">Great job! You saved <span class="insight-value">₹1,850</span> on transportation by using public transit more often.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Monthly Comparison -->
+        <div class="section">
+            <h2>📅 Monthly Comparison</h2>
+            <div class="comparison-grid">
+                <div class="comparison-card">
+                    <div class="comparison-header">
+                        <span class="month-label">October 2025</span>
+                        <span class="month-total">₹42,847</span>
+                    </div>
+                    <div class="canvas-wrapper" style="height: 250px;">
+                        <canvas id="currentMonthChart"></canvas>
+                    </div>
+                </div>
+                <div class="comparison-card">
+                    <div class="comparison-header">
+                        <span class="month-label">September 2025</span>
+                        <span class="month-total">₹38,290</span>
+                    </div>
+                    <div class="canvas-wrapper" style="height: 250px;">
+                        <canvas id="previousMonthChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CTA Section -->
+        <div class="cta-section">
+            <h2>Ready to Master Your Finances?</h2>
+            <p>Get detailed analytics and personalized insights to take control of your spending</p>
+            <div class="cta-buttons">
+                <a href="#" class="cta-btn">📱 Download for iOS</a>
+                <a href="#" class="cta-btn">🤖 Download for Android</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Dummy data
+        const categories = [
+            { name: 'Food & Dining', amount: 12450, icon: '🍔', color: '#667eea', percent: 29 },
+            { name: 'Shopping', amount: 9840, icon: '🛒', color: '#10b981', percent: 23 },
+            { name: 'Transportation', amount: 6350, icon: '🚗', color: '#f59e0b', percent: 15 },
+            { name: 'Bills & Utilities', amount: 5800, icon: '💡', color: '#ef4444', percent: 14 },
+            { name: 'Entertainment', amount: 4200, icon: '🎬', color: '#8b5cf6', percent: 10 },
+            { name: 'Healthcare', amount: 2850, icon: '💊', color: '#06b6d4', percent: 7 },
+            { name: 'Others', amount: 1357, icon: '📦', color: '#6b7280', percent: 3 }
+        ];
+
+        // Populate category list
+        const categoryList = document.getElementById('categoryList');
+        categories.forEach(cat => {
+            const item = document.createElement('div');
+            item.className = 'category-item';
+            item.innerHTML = `
+                <div class="category-icon" style="background: ${cat.color}20; color: ${cat.color};">${cat.icon}</div>
+                <div class="category-info">
+                    <div class="category-name">${cat.name}</div>
+                    <div class="category-bar-container">
+                        <div class="category-bar" style="width: ${cat.percent}%; background: ${cat.color};"></div>
+                    </div>
+                </div>
+                <div>
+                    <span class="category-amount">₹${cat.amount.toLocaleString()}</span>
+                    <span class="category-percent">${cat.percent}%</span>
+                </div>
+            `;
+            categoryList.appendChild(item);
+        });
+
+        // Trend Chart
+        const trendCtx = document.getElementById('trendChart').getContext('2d');
+        let trendChart = new Chart(trendCtx, {
+            type: 'line',
+            data: {
+                labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                datasets: [{
+                    label: 'Daily Spending',
+                    data: [1250, 980, 1450, 2100, 3240, 2850, 1920],
+                    borderColor: '#667eea',
+                    backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                    tension: 0.4,
+                    fill: true,
+                    pointBackgroundColor: '#667eea',
+                    pointRadius: 5,
+                    pointHoverRadius: 7
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(value) {
+                                return '₹' + value;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        // Category Pie Chart
+        const categoryCtx = document.getElementById('categoryChart').getContext('2d');
+        new Chart(categoryCtx, {
+            type: 'doughnut',
+            data: {
+                labels: categories.map(c => c.name),
+                datasets: [{
+                    data: categories.map(c => c.amount),
+                    backgroundColor: categories.map(c => c.color),
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                }
+            }
+        });
+
+        // Current Month Chart
+        const currentCtx = document.getElementById('currentMonthChart').getContext('2d');
+        new Chart(currentCtx, {
+            type: 'bar',
+            data: {
+                labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
+                datasets: [{
+                    label: 'Spending',
+                    data: [9840, 11250, 10980, 10777],
+                    backgroundColor: '#667eea',
+                    borderRadius: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(value) {
+                                return '₹' + (value/1000) + 'k';
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        // Previous Month Chart
+        const previousCtx = document.getElementById('previousMonthChart').getContext('2d');
+        new Chart(previousCtx, {
+            type: 'bar',
+            data: {
+                labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
+                datasets: [{
+                    label: 'Spending',
+                    data: [8750, 10200, 9640, 9700],
+                    backgroundColor: '#10b981',
+                    borderRadius: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(value) {
+                                return '₹' + (value/1000) + 'k';
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        // Update trend chart function
+        function updateTrendChart(period) {
+            // Remove active class from all buttons
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Add active class to clicked button
+            event.target.classList.add('active');
+
+            let labels, data;
+            
+            if (period === 'week') {
+                labels = ['Mon', 'Tue', '
